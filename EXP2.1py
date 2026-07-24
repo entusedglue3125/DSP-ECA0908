@@ -1,0 +1,75 @@
+clc;
+clear;
+close all;
+
+%% Chebyshev Type-I Low Pass Filter Design
+
+% Filter Specifications
+Wp = 0.4;      % Passband edge (Normalized)
+Ws = 0.55;     % Stopband edge (Normalized)
+Rp = 1;        % Passband Ripple (dB)
+Rs = 40;       % Stopband Attenuation (dB)
+
+%% Determine Filter Order
+[N,Wn] = cheb1ord(Wp,Ws,Rp,Rs);
+
+%% Design Filter
+[b,a] = cheby1(N,Rp,Wn,'low');
+
+%% Display Results
+fprintf('=====================================\n');
+fprintf('Chebyshev Type-I Low Pass Filter\n');
+fprintf('=====================================\n');
+fprintf('Filter Order          = %d\n',N);
+fprintf('Cutoff Frequency      = %.4f x pi rad/sample\n',Wn);
+
+% Stability Check
+if all(abs(roots(a))<1)
+    fprintf('System is STABLE\n');
+else
+    fprintf('System is UNSTABLE\n');
+end
+
+%% ===========================
+% Objective 1
+% Magnitude & Phase Response
+%% ===========================
+
+figure('Name','Objective 1');
+
+freqz(b,a,1024);
+
+%% ===========================
+% Objective 2
+% Impulse Response
+%% ===========================
+
+figure('Name','Objective 2');
+
+impz(b,a,160);
+title('Impulse Response');
+xlabel('n (samples)');
+ylabel('Amplitude');
+grid on;
+
+%% ===========================
+% Objective 3
+% Group Delay
+%% ===========================
+
+figure('Name','Objective 3');
+
+grpdelay(b,a,1024);
+title('Group Delay');
+grid on;
+
+%% ===========================
+% Objective 4
+% Pole-Zero Plot
+%% ===========================
+
+figure('Name','Objective 4');
+
+zplane(b,a);
+title('Pole-Zero Plot');
+grid on;

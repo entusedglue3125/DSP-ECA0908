@@ -1,0 +1,48 @@
+clc;
+clear;
+close all;
+
+%% Input Parameters
+Fs = 8000;          % Sampling Frequency (Hz)
+Fc = 1000;          % High-pass Cutoff Frequency (Hz)
+N  = 50;            % Filter Order
+
+%% Normalized Cutoff Frequency
+Wn = Fc/(Fs/2);
+
+%% FIR High-Pass Filter using Hanning (Hann) Window
+b = fir1(N, Wn, 'high', hann(N+1));
+% For older MATLAB versions, use:
+% b = fir1(N, Wn, 'high', hanning(N+1));
+
+%% Display Filter Coefficients
+disp('--- High-Pass Coefficients (Hanning Window) ---');
+disp(b');
+
+%% Frequency Response
+figure(1)
+freqz(b,1,1024);
+title('High-pass FIR using Hanning Window');
+
+%% Impulse Response
+figure(2)
+impz(b,1);
+grid on;
+title('Impulse Response');
+
+%% Pole-Zero Plot
+figure(3)
+zplane(b,1);
+title('Pole-Zero Plot');
+
+%% Stability Check
+disp('--------------------------------------');
+disp('Stability Analysis');
+disp('--------------------------------------');
+
+pole = roots(1);
+
+disp('Pole Location');
+disp(pole);
+
+disp('The FIR High-Pass Hanning Window Filter is Stable.');

@@ -1,0 +1,85 @@
+clc;
+clear;
+close all;
+
+%% Chebyshev Type-I High-Pass Filter
+
+Rp = 1;      % Passband Ripple (dB)
+Rs = 40;     % Stopband Attenuation (dB)
+Wp = 0.50;   % Passband Edge
+Ws = 0.35;   % Stopband Edge
+
+%% Find Minimum Order
+[N,Wn] = cheb1ord(Wp,Ws,Rp,Rs);
+
+%% Design High-Pass Filter
+[b,a] = cheby1(N,Rp,Wn,'high');
+
+%% Objective 1
+fprintf('Filter Order = %d\n',N);
+fprintf('Cutoff Frequency = %.4f\n',Wn);
+
+if all(abs(roots(a))<1)
+    disp('System is STABLE');
+else
+    disp('System is UNSTABLE');
+end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Objective 2 : Frequency Response
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+figure('Name','Figure 1');
+freqz(b,a,1024);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Objective 3 : Impulse Response
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+figure('Name','Figure 2');
+
+[h,n]=impz(b,a,160);
+
+stem(n,h,'filled');
+grid on;
+title('Impulse Response');
+xlabel('n (samples)');
+ylabel('Amplitude');
+xlim([0 160]);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Objective 4 : Group Delay
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+figure('Name','Figure 3');
+
+grpdelay(b,a,1024);
+grid on;
+title('Group Delay');
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Objective 5 : Pole Zero Plot
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+figure('Name','Figure 4');
+
+zplane(b,a);
+hold on;
+
+% Unit circle
+t = linspace(0,2*pi,500);
+plot(cos(t),sin(t),':','Color',[0.6 0.6 0.6],'LineWidth',1);
+
+% Real and Imaginary axes
+plot([-1.2 1.2],[0 0],':','Color',[0.6 0.6 0.6]);
+plot([0 0],[-1.2 1.2],':','Color',[0.6 0.6 0.6]);
+
+axis equal;
+axis([-1.2 1.2 -1.2 1.2]);
+
+set(gca,'FontSize',10);
+xlabel('Real Part');
+ylabel('Imaginary Part');
+title('Pole-Zero Plot');
+grid off;
+box on;

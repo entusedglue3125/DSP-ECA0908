@@ -1,0 +1,104 @@
+clc;
+clear;
+close all;
+
+%% Filter Specifications
+Fs = 2000;
+Rp = 1;
+Rs = 40;
+
+Wp = [300 600]/(Fs/2);
+Ws = [200 700]/(Fs/2);
+
+%% Butterworth Filter
+[n1,W1] = buttord(Wp,Ws,Rp,Rs);
+[b1,a1] = butter(n1,W1,'bandpass');
+
+%% Chebyshev Type-I Filter
+[n2,W2] = cheb1ord(Wp,Ws,Rp,Rs);
+[b2,a2] = cheby1(n2,Rp,W2,'bandpass');
+
+%% Display Results
+fprintf('Butterworth Order = %d\n',n1);
+fprintf('Chebyshev Order = %d\n',n2);
+
+disp('Butterworth Coefficients');
+disp(b1);
+disp(a1);
+
+disp('Chebyshev Coefficients');
+disp(b2);
+disp(a2);
+
+%% Figure 1 - Butterworth Magnitude & Phase
+figure(1)
+freqz(b1,a1,1024)
+title('Butterworth Filter')
+
+%% Figure 2 - Chebyshev Magnitude & Phase
+figure(2)
+freqz(b2,a2,1024)
+title('Chebyshev Type-I Filter')
+
+%% Figure 3 - Group Delay
+figure(3)
+grpdelay(b1,a1,1024)
+hold on
+grpdelay(b2,a2,1024)
+legend('Butterworth','Chebyshev-I')
+title('Group Delay')
+grid on
+
+%% Figure 4 - Pole Zero Plot
+figure(4)
+
+subplot(1,2,1)
+zplane(b1,a1)
+title('Butterworth')
+
+subplot(1,2,2)
+zplane(b2,a2)
+title('Chebyshev-I')
+
+%% Figure 5 - Impulse Response
+figure(5)
+
+subplot(2,1,1)
+impz(b1,a1)
+title('Butterworth Impulse')
+
+subplot(2,1,2)
+impz(b2,a2)
+title('Chebyshev Impulse')
+
+%% Figure 6 - Pole Magnitude
+figure(6)
+
+subplot(1,2,1)
+stem(abs(roots(a1)),'filled')
+title('Butterworth Pole Magnitude')
+xlabel('Pole Number')
+ylabel('|Pole|')
+ylim([0 1.05])
+grid on
+
+subplot(1,2,2)
+stem(abs(roots(a2)),'filled')
+title('Chebyshev Pole Magnitude')
+xlabel('Pole Number')
+ylabel('|Pole|')
+ylim([0 1.05])
+grid on
+
+%% Stability Check
+if all(abs(roots(a1))<1)
+    disp('Butterworth Filter is Stable');
+else
+    disp('Butterworth Filter is Unstable');
+end
+
+if all(abs(roots(a2))<1)
+    disp('Chebyshev Type-I Filter is Stable');
+else
+    disp('Chebyshev Type-I Filter is Unstable');
+end
